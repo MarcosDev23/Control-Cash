@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias | ControlCash{% endblock %}
+{% block page_title %}Categorias{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('categories') %}
+{% include "partials/help_box.html" %}
+
+<div class="page-actions">
+  <a href="{{ url_for('categories.create') }}" class="btn-primary btn-link">Nova categoria</a>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Lista de categorias</h2>
+    <p>Cadastre e organize as categorias financeiras do sistema.</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Tipo</th>
+          <th>Cor</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td>{{ category.name }}</td>
+            <td>{{ category.type }}</td>
+            <td>
+              <span class="color-preview" style="background: {{ category.color }};"></span>
+              {{ category.color }}
+            </td>
+            <td>
+              {% if category.active %}
+                <span class="badge badge-success">Ativa</span>
+              {% else %}
+                <span class="badge badge-warning">Inativa</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-inline">
+                <a
+                  href="{{ url_for('categories.edit', category_id=category.id) }}"
+                  class="btn-action btn-edit"
+                >
+                  Editar
+                </a>
+
+                <form
+                  method="POST"
+                  action="{{ url_for('categories.toggle', category_id=category.id) }}"
+                >
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-secondary">
+                    {% if category.active %}Desativar{% else %}Ativar{% endif %}
+                  </button>
+                </form>
+
+                <form
+                  method="POST"
+                  action="{{ url_for('categories.delete', category_id=category.id) }}"
+                  onsubmit="return confirm('Deseja excluir esta categoria?');"
+                >
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-delete">
+                    Excluir
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <strong>Nenhuma categoria cadastrada ainda.</strong>
+                <p>Crie a primeira categoria para organizar receitas e despesas.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

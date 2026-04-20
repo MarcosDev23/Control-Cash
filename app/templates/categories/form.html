@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% if category %}
+  {% set form_title = "Editar categoria" %}
+{% else %}
+  {% set form_title = "Nova categoria" %}
+{% endif %}
+
+{% block title %}{{ form_title }} | ControlCash{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+  <div class="panel-header">
+    <h2>{{ form_title }}</h2>
+    <p>Defina categorias para organizar receitas e despesas.</p>
+  </div>
+
+  <form method="POST" class="app-form">
+    {% include "partials/csrf_token.html" %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="name">Nome</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="{{ category.name if category else '' }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="type">Tipo</label>
+        <select id="type" name="type" required>
+          <option value="">Selecione</option>
+          <option value="receita" {% if category and category.type == 'receita' %}selected{% endif %}>Receita</option>
+          <option value="despesa" {% if category and category.type == 'despesa' %}selected{% endif %}>Despesa</option>
+          <option value="ambos" {% if category and category.type == 'ambos' %}selected{% endif %}>Ambos</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="color">Cor</label>
+        <input
+          type="color"
+          id="color"
+          name="color"
+          value="{{ category.color if category else '#2563eb' }}"
+        >
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('categories.index') }}" class="btn-secondary-link">Cancelar</a>
+      <button type="submit" class="btn-primary">Salvar categoria</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

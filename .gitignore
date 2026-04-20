@@ -1,0 +1,44 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Banco de dados / instance
+instance/
+*.db
+*.sqlite3
+
+# Ambiente
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs e temporários
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# Relatórios exportados
+exports/
+relatorios/
+*.xlsx
+*.pdf
+
+# Testes / cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build
+dist/
+build/

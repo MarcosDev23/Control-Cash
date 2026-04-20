@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Login | ControlCash{% endblock %}
+{% block page_title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-screen">
+  <div class="login-shell">
+    <section class="login-hero">
+      <div class="login-brand-badge">CC</div>
+      <span class="login-kicker">Sistema Financeiro Empresarial</span>
+      <h1>ControlCash</h1>
+      <p>
+        Gerencie receitas, despesas, contas, relatórios, metas e indicadores
+        em um único painel.
+      </p>
+
+      <div class="login-feature-list">
+        <div class="login-feature-item">
+          <strong>Dashboard gerencial</strong>
+          <span>Visão consolidada das finanças da empresa.</span>
+        </div>
+
+        <div class="login-feature-item">
+          <strong>Fluxo de caixa e relatórios</strong>
+          <span>Análise prática do período com exportação.</span>
+        </div>
+
+        <div class="login-feature-item">
+          <strong>Controle de acesso</strong>
+          <span>Perfis de usuário e áreas protegidas.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="auth-card login-card">
+        <div class="login-card-header">
+          <span class="login-tag">Acesso seguro</span>
+          <h2>Acessar o ControlCash</h2>
+          <p>Entre com seu usuário para acessar o painel financeiro.</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+          {% include "partials/csrf_token.html" %}
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="seuemail@empresa.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Senha</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Digite sua senha"
+              required
+              autocomplete="current-password"
+            >
+          </div>
+
+          <button type="submit" class="btn-primary login-submit">
+            Entrar no sistema
+          </button>
+        </form>
+
+        <div class="login-footer-note">
+          <small>Use um perfil com permissão para acessar as áreas do sistema.</small>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% if help %}
+<section class="help-box">
+  <details class="help-details">
+    <summary class="help-summary">
+      <div>
+        <strong>{{ help.title }}</strong>
+        {% if help.subtitle %}
+          <span>{{ help.subtitle }}</span>
+        {% endif %}
+      </div>
+      <span class="help-summary-icon">+</span>
+    </summary>
+
+    <div class="help-body">
+      {% if help.objective %}
+        <div class="help-section">
+          <h3>Objetivo</h3>
+          <p>{{ help.objective }}</p>
+        </div>
+      {% endif %}
+
+      {% if help.what_you_can_do %}
+        <div class="help-section">
+          <h3>O que você pode fazer aqui</h3>
+          <ul>
+            {% for item in help.what_you_can_do %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if help.impact %}
+        <div class="help-section">
+          <h3>Como isso impacta o sistema</h3>
+          <p>{{ help.impact }}</p>
+        </div>
+      {% endif %}
+
+      {% if help.how_to_use %}
+        <div class="help-section">
+          <h3>Passo a passo de uso</h3>
+          <ol>
+            {% for item in help.how_to_use %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endif %}
+
+      {% if help.important_rules %}
+        <div class="help-section">
+          <h3>Observações importantes</h3>
+          <ul>
+            {% for item in help.important_rules %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </details>
+</section>
+{% endif %}

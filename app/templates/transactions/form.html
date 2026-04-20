@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% if transaction %}
+  {% set form_title = "Editar lançamento" %}
+{% else %}
+  {% set form_title = "Novo lançamento" %}
+{% endif %}
+
+{% block title %}{{ form_title }} | ControlCash{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+  <div class="panel-header">
+    <h2>{{ form_title }}</h2>
+    <p>O status é calculado automaticamente com base no vencimento e na data de pagamento/recebimento.</p>
+  </div>
+
+  <form method="POST" class="app-form">
+    {% include "partials/csrf_token.html" %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="type">Tipo</label>
+        <select id="type" name="type" required>
+          <option value="">Selecione</option>
+          <option value="receita" {% if transaction and transaction.type == 'receita' %}selected{% endif %}>Receita</option>
+          <option value="despesa" {% if transaction and transaction.type == 'despesa' %}selected{% endif %}>Despesa</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descrição</label>
+        <input type="text" id="description" name="description" value="{{ transaction.description if transaction else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">Valor</label>
+        <input type="text" id="amount" name="amount" value="{{ ('%.2f'|format(transaction.amount|float)) if transaction else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category_id">Categoria</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">Selecione</option>
+          {% for category in categories %}
+            <option value="{{ category.id }}" {% if transaction and transaction.category_id == category.id %}selected{% endif %}>
+              {{ category.name }} ({{ category.type }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="launch_date">Data do lançamento</label>
+        <input type="date" id="launch_date" name="launch_date" value="{{ transaction.launch_date.strftime('%Y-%m-%d') if transaction and transaction.launch_date else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="due_date">Data de vencimento</label>
+        <input type="date" id="due_date" name="due_date" value="{{ transaction.due_date.strftime('%Y-%m-%d') if transaction and transaction.due_date else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="payment_date">Data de pagamento/recebimento</label>
+        <input type="date" id="payment_date" name="payment_date" value="{{ transaction.payment_date.strftime('%Y-%m-%d') if transaction and transaction.payment_date else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="client_supplier">Cliente / fornecedor</label>
+        <input type="text" id="client_supplier" name="client_supplier" value="{{ transaction.client_supplier if transaction else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="payment_method">Forma de pagamento</label>
+        <input type="text" id="payment_method" name="payment_method" value="{{ transaction.payment_method if transaction else '' }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Observações</label>
+      <textarea id="notes" name="notes" rows="5">{{ transaction.notes if transaction else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('transactions.index') }}" class="btn-secondary-link">Cancelar</a>
+      <button type="submit" class="btn-primary">Salvar lançamento</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

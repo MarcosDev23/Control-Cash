@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Fechamentos | ControlCash{% endblock %}
+{% block page_title %}Fechamento Mensal{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('closings') %}
+{% include "partials/help_box.html" %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Fechar período</h2>
+    <p>Resumo calculado para {{ month_label }}.</p>
+  </div>
+
+  <section class="cards-grid cards-grid-4">
+    <div class="card">
+      <span class="card-label">Receitas</span>
+      <strong>R$ {{ "%.2f"|format(preview_summary.total_income|float) }}</strong>
+    </div>
+
+    <div class="card">
+      <span class="card-label">Despesas</span>
+      <strong>R$ {{ "%.2f"|format(preview_summary.total_expense|float) }}</strong>
+    </div>
+
+    <div class="card">
+      <span class="card-label">Saldo</span>
+      <strong>R$ {{ "%.2f"|format(preview_summary.balance|float) }}</strong>
+    </div>
+
+    <div class="card">
+      <span class="card-label">Lançamentos</span>
+      <strong>{{ preview_summary.total_transactions }}</strong>
+    </div>
+  </section>
+
+  <form method="POST" class="app-form">
+    {% include "partials/csrf_token.html" %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="month">Mês</label>
+        <select id="month" name="month" required>
+          {% for month_number, month_name in month_options %}
+            <option value="{{ month_number }}" {% if month == month_number %}selected{% endif %}>
+              {{ month_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="year">Ano</label>
+        <input type="number" id="year" name="year" value="{{ year }}" min="2000" max="2100" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Observações do fechamento</label>
+      <textarea id="notes" name="notes" rows="4">{{ existing_closing.notes if existing_closing else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">
+        {% if existing_closing %}Atualizar fechamento{% else %}Fechar mês{% endif %}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Histórico de fechamentos</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Receitas</th>
+          <th>Despesas</th>
+          <th>Saldo</th>
+          <th>Lançamentos</th>
+          <th>Responsável</th>
+          <th>Data</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for closing in closings %}
+          <tr>
+            <td>{{ "%02d"|format(closing.month) }}/{{ closing.year }}</td>
+            <td>R$ {{ "%.2f"|format(closing.total_income|float) }}</td>
+            <td>R$ {{ "%.2f"|format(closing.total_expense|float) }}</td>
+            <td>R$ {{ "%.2f"|format(closing.balance|float) }}</td>
+            <td>{{ closing.total_transactions }}</td>
+            <td>{{ closing.closed_by.name if closing.closed_by else '-' }}</td>
+            <td>{{ closing.closed_at.strftime('%d/%m/%Y %H:%M') if closing.closed_at else '-' }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('closings.delete', closing_id=closing.id) }}" onsubmit="return confirm('Deseja excluir este fechamento?');">
+                {% include "partials/csrf_token.html" %}
+                <button type="submit" class="btn-action btn-delete">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8">Nenhum fechamento salvo ainda.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

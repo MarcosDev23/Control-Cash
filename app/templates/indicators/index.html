@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Indicadores | ControlCash{% endblock %}
+{% block page_title %}Indicadores por Categoria{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('indicators') %}
+{% include "partials/help_box.html" %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Período analisado</h2>
+    <p>{{ month_label }}</p>
+  </div>
+
+  <form method="GET" class="filter-grid filter-grid-3">
+    <div class="form-group">
+      <label for="month">Mês</label>
+      <select id="month" name="month">
+        {% for month_number, month_name in month_options %}
+          <option value="{{ month_number }}" {% if month == month_number %}selected{% endif %}>
+            {{ month_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="year">Ano</label>
+      <input type="number" id="year" name="year" value="{{ year }}" min="2000" max="2100">
+    </div>
+
+    <div class="form-actions filter-actions">
+      <button type="submit" class="btn-primary">Aplicar</button>
+    </div>
+  </form>
+</section>
+
+<section class="cards-grid cards-grid-4">
+  <div class="card">
+    <span class="card-label">Receitas do período</span>
+    <strong>R$ {{ "%.2f"|format(summary.total_income|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Despesas do período</span>
+    <strong>R$ {{ "%.2f"|format(summary.total_expense|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Metas em conformidade</span>
+    <strong>{{ goal_stats.good_goals }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Metas em atenção</span>
+    <strong>{{ goal_stats.attention_goals }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Comparativo meta x realizado</h2>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="goalChart"></canvas>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Tabela de indicadores</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th>Tipo</th>
+          <th>Meta</th>
+          <th>Realizado</th>
+          <th>Variação</th>
+          <th>Progresso</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.category_name }}</td>
+            <td>{{ row.type }}</td>
+            <td>
+              {% if row.has_goal %}
+                R$ {{ "%.2f"|format(row.target|float) }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>R$ {{ "%.2f"|format(row.actual|float) }}</td>
+            <td>
+              {% if row.has_goal %}
+                R$ {{ "%.2f"|format(row.variance|float) }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              {% if row.has_goal %}
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: {{ row.progress_pct if row.progress_pct < 100 else 100 }}%;"></div>
+                </div>
+                <small>{{ "%.1f"|format(row.progress_pct) }}%</small>
+              {% else %}
+                <small>Sem meta</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if row.status_label in ['Atingida', 'Dentro do limite'] %}
+                <span class="badge badge-success">{{ row.status_label }}</span>
+              {% elif row.status_label == 'Sem meta' %}
+                <span class="badge badge-warning">{{ row.status_label }}</span>
+              {% else %}
+                <span class="badge badge-danger">{{ row.status_label }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Nenhum indicador encontrado para o período.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const chartLabels = {{ chart_labels|tojson }};
+  const chartActual = {{ chart_actual|tojson }};
+  const chartTarget = {{ chart_target|tojson }};
+
+  const goalCtx = document.getElementById("goalChart");
+
+  if (goalCtx && chartLabels.length > 0) {
+    new Chart(goalCtx, {
+      type: "bar",
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {
+            label: "Realizado",
+            data: chartActual,
+            borderWidth: 1
+          },
+          {
+            label: "Meta",
+            data: chartTarget,
+            borderWidth: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+  }
+</script>
+{% endblock %}

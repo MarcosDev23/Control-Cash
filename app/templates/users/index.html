@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários | ControlCash{% endblock %}
+{% block page_title %}Administração de Usuários{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>Usuários do sistema</h2>
+    <p>Gerencie acessos, perfis e status dos usuários.</p>
+  </div>
+
+  <div class="table-toolbar">
+    <form method="GET" class="search-form">
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        placeholder="Buscar por nome, e-mail ou perfil..."
+      >
+      <button type="submit" class="btn-primary">Buscar</button>
+      <a href="{{ url_for('users.index') }}" class="btn-secondary-link">Limpar</a>
+    </form>
+
+    <a href="{{ url_for('users.create') }}" class="btn-primary btn-link">Novo usuário</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Perfil</th>
+          <th>Status</th>
+          <th>Criado em</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ role_labels.get(user.role, user.role) }}</td>
+            <td>
+              {% if user.active %}
+                <span class="badge badge-success">Ativo</span>
+              {% else %}
+                <span class="badge badge-warning">Inativo</span>
+              {% endif %}
+            </td>
+            <td>{{ user.created_at.strftime('%d/%m/%Y %H:%M') if user.created_at else '-' }}</td>
+            <td>
+              <div class="actions-inline">
+                <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn-action btn-edit">Editar</a>
+
+                {% if current_user.id != user.id %}
+                  <form method="POST" action="{{ url_for('users.toggle', user_id=user.id) }}">
+                    {% include "partials/csrf_token.html" %}
+                    <button type="submit" class="btn-action btn-secondary">
+                      {% if user.active %}Desativar{% else %}Ativar{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <strong>Nenhum usuário encontrado.</strong>
+                <p>Revise a busca ou crie um novo usuário.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="pagination">
+      {% if pagination.has_prev %}
+        <a href="{{ url_for('users.index', page=pagination.prev_num, q=q) }}" class="btn-secondary-link">Anterior</a>
+      {% endif %}
+
+      <span class="pagination-info">
+        Página {{ pagination.page }} de {{ pagination.pages }}
+      </span>
+
+      {% if pagination.has_next %}
+        <a href="{{ url_for('users.index', page=pagination.next_num, q=q) }}" class="btn-secondary-link">Próxima</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Lançamentos | ControlCash{% endblock %}
+{% block page_title %}Receitas e Despesas{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('transactions') %}
+{% include "partials/help_box.html" %}
+
+<div class="page-actions">
+  <a href="{{ url_for('transactions.create') }}" class="btn-primary btn-link">Novo lançamento</a>
+</div>
+
+<section class="cards-grid">
+  <div class="card">
+    <span class="card-label">Total de receitas</span>
+    <strong>R$ {{ "%.2f"|format(total_income|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Total de despesas</span>
+    <strong>R$ {{ "%.2f"|format(total_expense|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Saldo filtrado</span>
+    <strong>R$ {{ "%.2f"|format(balance|float) }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Filtros</h2>
+    <p>Refine os lançamentos por período, tipo e categoria.</p>
+  </div>
+
+  <form method="GET" class="filter-grid">
+    <div class="form-group">
+      <label for="type">Tipo</label>
+      <select id="type" name="type">
+        <option value="">Todos</option>
+        <option value="receita" {% if filters.type == 'receita' %}selected{% endif %}>Receita</option>
+        <option value="despesa" {% if filters.type == 'despesa' %}selected{% endif %}>Despesa</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="category_id">Categoria</label>
+      <select id="category_id" name="category_id">
+        <option value="">Todas</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if filters.category_id == category.id|string %}selected{% endif %}>
+            {{ category.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="start_date">Data inicial</label>
+      <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+    </div>
+
+    <div class="form-group">
+      <label for="end_date">Data final</label>
+      <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+    </div>
+
+    <div class="form-actions filter-actions">
+      <button type="submit" class="btn-primary">Filtrar</button>
+      <a href="{{ url_for('transactions.index') }}" class="btn-secondary-link">Limpar</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Lista de lançamentos</h2>
+    <p>Controle completo de receitas e despesas.</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th>Tipo</th>
+          <th>Categoria</th>
+          <th>Valor</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in transactions %}
+          <tr>
+            <td>{{ item.launch_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ item.description }}</td>
+            <td>
+              {% if item.type == 'receita' %}
+                <span class="badge badge-success">Receita</span>
+              {% else %}
+                <span class="badge badge-danger">Despesa</span>
+              {% endif %}
+            </td>
+            <td>{{ item.category.name if item.category else '-' }}</td>
+            <td>R$ {{ "%.2f"|format(item.amount|float) }}</td>
+            <td>{{ item.status }}</td>
+            <td>
+              <div class="actions-inline">
+                <a href="{{ url_for('transactions.edit', transaction_id=item.id) }}" class="btn-action btn-edit">Editar</a>
+
+                <form method="POST" action="{{ url_for('transactions.delete', transaction_id=item.id) }}" onsubmit="return confirm('Deseja excluir este lançamento?');">
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-delete">Excluir</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Nenhum lançamento encontrado.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

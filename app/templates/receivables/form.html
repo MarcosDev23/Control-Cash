@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% if account %}
+  {% set form_title = "Editar conta a receber" %}
+{% else %}
+  {% set form_title = "Nova conta a receber" %}
+{% endif %}
+
+{% block title %}{{ form_title }} | ControlCash{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+  <div class="panel-header">
+    <h2>{{ form_title }}</h2>
+    <p>O status é calculado automaticamente pelo vencimento e pela data de recebimento.</p>
+  </div>
+
+  <form method="POST" class="app-form">
+    {% include "partials/csrf_token.html" %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="description">Descrição</label>
+        <input type="text" id="description" name="description" value="{{ account.description if account else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">Valor</label>
+        <input type="text" id="amount" name="amount" value="{{ ('%.2f'|format(account.amount|float)) if account else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category_id">Categoria</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">Selecione</option>
+          {% for category in categories %}
+            <option value="{{ category.id }}" {% if account and account.category_id == category.id %}selected{% endif %}>
+              {{ category.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="client_supplier">Cliente</label>
+        <input type="text" id="client_supplier" name="client_supplier" value="{{ account.client_supplier if account else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="launch_date">Data do lançamento</label>
+        <input type="date" id="launch_date" name="launch_date" value="{{ account.launch_date.strftime('%Y-%m-%d') if account and account.launch_date else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="due_date">Vencimento</label>
+        <input type="date" id="due_date" name="due_date" value="{{ account.due_date.strftime('%Y-%m-%d') if account and account.due_date else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="payment_date">Data de recebimento</label>
+        <input type="date" id="payment_date" name="payment_date" value="{{ account.payment_date.strftime('%Y-%m-%d') if account and account.payment_date else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="payment_method">Forma de recebimento</label>
+        <input type="text" id="payment_method" name="payment_method" value="{{ account.payment_method if account else '' }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Observações</label>
+      <textarea id="notes" name="notes" rows="5">{{ account.notes if account else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('receivables.index') }}" class="btn-secondary-link">Cancelar</a>
+      <button type="submit" class="btn-primary">Salvar conta</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

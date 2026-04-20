@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ControlCash{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('dashboard') %}
+{% include "partials/help_box.html" %}
+
+<section class="cards-grid cards-grid-5">
+  <div class="card">
+    <span class="card-label">Receitas do mês</span>
+    <strong>R$ {{ "%.2f"|format(total_income|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Despesas do mês</span>
+    <strong>R$ {{ "%.2f"|format(total_expense|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Saldo do mês</span>
+    <strong>R$ {{ "%.2f"|format(balance|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Contas a pagar pendentes</span>
+    <strong>{{ total_pending_payables }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Contas a receber pendentes</span>
+    <strong>{{ total_pending_receivables }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Fluxo financeiro anual</h2>
+    <p>Comparativo mensal de entradas e saídas.</p>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="financeChart"></canvas>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Próximas contas a pagar</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vencimento</th>
+            <th>Descrição</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in pending_payables %}
+            <tr>
+              <td>{{ item.due_date.strftime('%d/%m/%Y') if item.due_date else '-' }}</td>
+              <td>{{ item.description }}</td>
+              <td>R$ {{ "%.2f"|format(item.amount|float) }}</td>
+              <td>{{ item.status }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4">Nenhuma conta a pagar pendente.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Próximas contas a receber</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vencimento</th>
+            <th>Descrição</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in pending_receivables %}
+            <tr>
+              <td>{{ item.due_date.strftime('%d/%m/%Y') if item.due_date else '-' }}</td>
+              <td>{{ item.description }}</td>
+              <td>R$ {{ "%.2f"|format(item.amount|float) }}</td>
+              <td>{{ item.status }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4">Nenhuma conta a receber pendente.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById("financeChart");
+
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: {{ chart_labels|tojson }},
+      datasets: [
+        {
+          label: "Receitas",
+          data: {{ chart_income|tojson }},
+          borderWidth: 1
+        },
+        {
+          label: "Despesas",
+          data: {{ chart_expense|tojson }},
+          borderWidth: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+</script>
+{% endblock %}

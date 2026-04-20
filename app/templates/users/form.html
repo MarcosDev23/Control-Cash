@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% if user %}
+  {% set form_title = "Editar usuário" %}
+{% else %}
+  {% set form_title = "Novo usuário" %}
+{% endif %}
+
+{% block title %}{{ form_title }} | ControlCash{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+  <div class="panel-header">
+    <h2>{{ form_title }}</h2>
+    <p>Defina nome, e-mail, perfil e status do usuário.</p>
+  </div>
+
+  <form method="POST" class="app-form">
+    {% include "partials/csrf_token.html" %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="name">Nome</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="{{ user.name if user else '' }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value="{{ user.email if user else '' }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="role">Perfil</label>
+        <select id="role" name="role" required>
+          <option value="">Selecione</option>
+          {% for role_key, role_label in role_labels.items() %}
+            <option value="{{ role_key }}" {% if user and user.role == role_key %}selected{% endif %}>
+              {{ role_label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="active">Status</label>
+        <select id="active" name="active" required>
+          <option value="1" {% if not user or user.active %}selected{% endif %}>Ativo</option>
+          <option value="0" {% if user and not user.active %}selected{% endif %}>Inativo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          {% if user %}Nova senha{% else %}Senha{% endif %}
+        </label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          {% if not user %}required{% endif %}
+        >
+      </div>
+    </div>
+
+    {% if user %}
+      <div class="form-group">
+        <p class="panel-header p">Deixe a senha em branco para manter a senha atual.</p>
+      </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <a href="{{ url_for('users.index') }}" class="btn-secondary-link">Cancelar</a>
+      <button type="submit" class="btn-primary">Salvar usuário</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

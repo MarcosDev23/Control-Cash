@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Fluxo de Caixa | ControlCash{% endblock %}
+{% block page_title %}Fluxo de Caixa{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('cashflow') %}
+{% include "partials/help_box.html" %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Filtro mensal</h2>
+  </div>
+
+  <form method="GET" class="filter-grid filter-grid-3">
+    <div class="form-group">
+      <label for="month">Mês</label>
+      <select id="month" name="month">
+        {% for month_number, month_name in month_options %}
+          <option value="{{ month_number }}" {% if selected_month == month_number %}selected{% endif %}>
+            {{ month_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="year">Ano</label>
+      <select id="year" name="year">
+        {% for year in year_options %}
+          <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>
+            {{ year }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-actions filter-actions">
+      <button type="submit" class="btn-primary">Aplicar</button>
+    </div>
+  </form>
+</section>
+
+<section class="cards-grid">
+  <div class="card">
+    <span class="card-label">Entradas do período</span>
+    <strong>R$ {{ "%.2f"|format(total_income|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Saídas do período</span>
+    <strong>R$ {{ "%.2f"|format(total_expense|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Saldo do período</span>
+    <strong>R$ {{ "%.2f"|format(balance|float) }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Resumo diário acumulado</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Entradas</th>
+          <th>Saídas</th>
+          <th>Saldo acumulado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in daily_rows %}
+          <tr>
+            <td>{{ row.date.strftime('%d/%m/%Y') }}</td>
+            <td>R$ {{ "%.2f"|format(row.income|float) }}</td>
+            <td>R$ {{ "%.2f"|format(row.expense|float) }}</td>
+            <td>R$ {{ "%.2f"|format(row.balance|float) }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4">Nenhum movimento encontrado no período.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

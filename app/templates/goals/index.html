@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Metas | ControlCash{% endblock %}
+{% block page_title %}Metas Financeiras{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('goals') %}
+{% include "partials/help_box.html" %}
+
+<div class="page-actions">
+  <a href="{{ url_for('goals.create') }}" class="btn-primary btn-link">Nova meta</a>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Filtro de metas</h2>
+  </div>
+
+  <form method="GET" class="filter-grid filter-grid-3">
+    <div class="form-group">
+      <label for="month">Mês</label>
+      <select id="month" name="month">
+        {% for month_number, month_name in month_options %}
+          <option value="{{ month_number }}" {% if month == month_number %}selected{% endif %}>
+            {{ month_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="year">Ano</label>
+      <input type="number" id="year" name="year" value="{{ year }}" min="2000" max="2100">
+    </div>
+
+    <div class="form-actions filter-actions">
+      <button type="submit" class="btn-primary">Filtrar</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Lista de metas</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Categoria</th>
+          <th>Tipo</th>
+          <th>Meta</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for goal in goals %}
+          <tr>
+            <td>{{ "%02d"|format(goal.month) }}/{{ goal.year }}</td>
+            <td>{{ goal.category.name if goal.category else "-" }}</td>
+            <td>{{ goal.type }}</td>
+            <td>R$ {{ "%.2f"|format(goal.target_amount|float) }}</td>
+            <td>
+              {% if goal.active %}
+                <span class="badge badge-success">Ativa</span>
+              {% else %}
+                <span class="badge badge-warning">Inativa</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-inline">
+                <a href="{{ url_for('goals.edit', goal_id=goal.id) }}" class="btn-action btn-edit">Editar</a>
+
+                <form method="POST" action="{{ url_for('goals.toggle', goal_id=goal.id) }}">
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-secondary">
+                    {% if goal.active %}Desativar{% else %}Ativar{% endif %}
+                  </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('goals.delete', goal_id=goal.id) }}" onsubmit="return confirm('Deseja excluir esta meta?');">
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-delete">Excluir</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">Nenhuma meta cadastrada neste período.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

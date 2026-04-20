@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Erro interno | ControlCash{% endblock %}
+{% block page_title %}Erro interno{% endblock %}
+
+{% block content %}
+<section class="panel error-panel">
+  <span class="error-code">500</span>
+  <h2>Ocorreu um erro inesperado.</h2>
+  <p>Revise a operação e tente novamente. Se o problema persistir, confira os logs da aplicação.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('dashboard.index') }}" class="btn-primary btn-link">Voltar ao dashboard</a>
+  </div>
+</section>
+{% endblock %}

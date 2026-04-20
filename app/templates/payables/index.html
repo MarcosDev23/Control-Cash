@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Contas a Pagar | ControlCash{% endblock %}
+{% block page_title %}Contas a Pagar{% endblock %}
+
+{% block content %}
+{% set help = HELP_CONTENT.get('payables') %}
+{% include "partials/help_box.html" %}
+
+<div class="page-actions">
+  <a href="{{ url_for('payables.create') }}" class="btn-primary btn-link">Nova conta a pagar</a>
+</div>
+
+<section class="cards-grid">
+  <div class="card">
+    <span class="card-label">Pendentes</span>
+    <strong>R$ {{ "%.2f"|format(total_pending|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Pagas</span>
+    <strong>R$ {{ "%.2f"|format(total_paid|float) }}</strong>
+  </div>
+
+  <div class="card">
+    <span class="card-label">Atrasadas</span>
+    <strong>R$ {{ "%.2f"|format(total_overdue|float) }}</strong>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Filtros</h2>
+  </div>
+
+  <form method="GET" class="filter-grid filter-grid-3">
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Todos</option>
+        <option value="pendente" {% if filters.status == 'pendente' %}selected{% endif %}>Pendente</option>
+        <option value="pago" {% if filters.status == 'pago' %}selected{% endif %}>Pago</option>
+        <option value="atrasado" {% if filters.status == 'atrasado' %}selected{% endif %}>Atrasado</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="start_date">Vencimento inicial</label>
+      <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+    </div>
+
+    <div class="form-group">
+      <label for="end_date">Vencimento final</label>
+      <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+    </div>
+
+    <div class="form-actions filter-actions">
+      <button type="submit" class="btn-primary">Filtrar</button>
+      <a href="{{ url_for('payables.index') }}" class="btn-secondary-link">Limpar</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Lista de contas</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Descrição</th>
+          <th>Fornecedor</th>
+          <th>Vencimento</th>
+          <th>Pagamento</th>
+          <th>Valor</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in accounts %}
+          <tr>
+            <td>{{ item.description }}</td>
+            <td>{{ item.client_supplier or '-' }}</td>
+            <td>{{ item.due_date.strftime('%d/%m/%Y') if item.due_date else '-' }}</td>
+            <td>{{ item.payment_date.strftime('%d/%m/%Y') if item.payment_date else '-' }}</td>
+            <td>R$ {{ "%.2f"|format(item.amount|float) }}</td>
+            <td>{{ item.status }}</td>
+            <td>
+              <div class="actions-inline">
+                <a href="{{ url_for('payables.edit', account_id=item.id) }}" class="btn-action btn-edit">Editar</a>
+                <form method="POST" action="{{ url_for('payables.delete', account_id=item.id) }}" onsubmit="return confirm('Deseja excluir esta conta?');">
+                  {% include "partials/csrf_token.html" %}
+                  <button type="submit" class="btn-action btn-delete">Excluir</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">Nenhuma conta a pagar encontrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

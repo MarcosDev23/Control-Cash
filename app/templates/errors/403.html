@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso negado | ControlCash{% endblock %}
+{% block page_title %}Acesso negado{% endblock %}
+
+{% block content %}
+<section class="panel error-panel">
+  <span class="error-code">403</span>
+  <h2>Você não tem permissão para acessar esta área.</h2>
+  <p>Seu perfil não possui acesso a esta funcionalidade.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('dashboard.index') }}" class="btn-primary btn-link">Voltar ao dashboard</a>
+  </div>
+</section>
+{% endblock %}

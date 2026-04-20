@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ControlCash{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if current_user.is_authenticated %}app-authenticated{% endif %}">
+  {% set endpoint = request.endpoint or '' %}
+
+  <div class="app-shell">
+    {% if current_user.is_authenticated %}
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">CC</div>
+          <div class="brand-text">
+            <h2>ControlCash</h2>
+            <p>Financeiro Empresarial</p>
+          </div>
+        </div>
+
+        <nav class="menu">
+          <span class="menu-section-title">Navegação</span>
+
+          {% if can_access(current_user, 'dashboard') %}
+            <a
+              href="{{ url_for('dashboard.index') }}"
+              class="{% if endpoint == 'dashboard.index' %}active{% endif %}"
+            >
+              <span>Dashboard</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'categories') %}
+            <a
+              href="{{ url_for('categories.index') }}"
+              class="{% if endpoint.startswith('categories.') %}active{% endif %}"
+            >
+              <span>Categorias</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'transactions') %}
+            <a
+              href="{{ url_for('transactions.index') }}"
+              class="{% if endpoint.startswith('transactions.') %}active{% endif %}"
+            >
+              <span>Receitas e Despesas</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'payables') %}
+            <a
+              href="{{ url_for('payables.index') }}"
+              class="{% if endpoint.startswith('payables.') %}active{% endif %}"
+            >
+              <span>Contas a Pagar</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'receivables') %}
+            <a
+              href="{{ url_for('receivables.index') }}"
+              class="{% if endpoint.startswith('receivables.') %}active{% endif %}"
+            >
+              <span>Contas a Receber</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'cashflow') %}
+            <a
+              href="{{ url_for('cashflow.index') }}"
+              class="{% if endpoint.startswith('cashflow.') %}active{% endif %}"
+            >
+              <span>Fluxo de Caixa</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'reports') %}
+            <a
+              href="{{ url_for('reports.index') }}"
+              class="{% if endpoint.startswith('reports.') %}active{% endif %}"
+            >
+              <span>Relatórios</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'goals') %}
+            <a
+              href="{{ url_for('goals.index') }}"
+              class="{% if endpoint.startswith('goals.') %}active{% endif %}"
+            >
+              <span>Metas</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'indicators') %}
+            <a
+              href="{{ url_for('indicators.index') }}"
+              class="{% if endpoint.startswith('indicators.') %}active{% endif %}"
+            >
+              <span>Indicadores</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'closings') %}
+            <a
+              href="{{ url_for('closings.index') }}"
+              class="{% if endpoint.startswith('closings.') %}active{% endif %}"
+            >
+              <span>Fechamentos</span>
+            </a>
+          {% endif %}
+
+          {% if can_access(current_user, 'settings') %}
+            <span class="menu-section-title">Administração</span>
+
+            <a
+              href="{{ url_for('users.index') }}"
+              class="{% if endpoint.startswith('users.') %}active{% endif %}"
+            >
+              <span>Usuários</span>
+            </a>
+          {% endif %}
+
+          <a href="{{ url_for('auth.logout') }}">
+            <span>Sair</span>
+          </a>
+        </nav>
+      </aside>
+    {% endif %}
+
+    <main class="content {% if not current_user.is_authenticated %}content-full{% endif %}">
+      {% if current_user.is_authenticated %}
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="menu-toggle"
+              id="menuToggle"
+              aria-label="Abrir menu"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div class="page-heading">
+              <h1>{% block page_title %}Painel{% endblock %}</h1>
+              <p>Painel gerencial do ControlCash</p>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="user-box">
+              <strong>{{ current_user.name }}</strong>
+              <small>Usuário autenticado</small>
+            </div>
+          </div>
+        </header>
+      {% endif %}
+
+      <section class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-wrapper">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+
+  {% if current_user.is_authenticated %}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

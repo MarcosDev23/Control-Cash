@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Página não encontrada | ControlCash{% endblock %}
+{% block page_title %}Página não encontrada{% endblock %}
+
+{% block content %}
+<section class="panel error-panel">
+  <span class="error-code">404</span>
+  <h2>A página que você tentou acessar não existe.</h2>
+  <p>Verifique o endereço ou volte para o painel inicial.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('dashboard.index') }}" class="btn-primary btn-link">Ir para o dashboard</a>
+  </div>
+</section>
+{% endblock %}
